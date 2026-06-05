@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Task Manager</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; background: #f5f5f5; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 2rem 1rem; }
+    .app { background: white; border-radius: 12px; padding: 2rem; width: 100%; max-width: 500px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); margin-top: 2rem; }
+    h1 { font-size: 22px; font-weight: 600; color: #1a1a1a; margin-bottom: 1.5rem; }
+    .input-row { display: flex; gap: 8px; margin-bottom: 1.5rem; }
+    .input-row input { flex: 1; padding: 10px 14px; border: 1px solid #ddd; border-radius: 8px; font-size: 15px; outline: none; }
+    .input-row input:focus { border-color: #1D9E75; }
+    .input-row button { padding: 10px 18px; background: #1D9E75; color: white; border: none; border-radius: 8px; font-size: 15px; cursor: pointer; font-weight: 500; }
+    .input-row button:hover { background: #178a64; }
+    .count { font-size: 13px; color: #888; margin-bottom: 1rem; }
+    .task-list { display: flex; flex-direction: column; gap: 8px; }
+    .task { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: #fafafa; border: 1px solid #eee; border-radius: 8px; }
+    .task.done .task-text { text-decoration: line-through; color: #aaa; }
+    .task input[type="checkbox"] { width: 17px; height: 17px; accent-color: #1D9E75; cursor: pointer; flex-shrink: 0; }
+    .task-text { flex: 1; font-size: 15px; color: #1a1a1a; }
+    .task .delete-btn { background: none; border: none; cursor: pointer; color: #ccc; font-size: 18px; padding: 2px 6px; line-height: 1; }
+    .task .delete-btn:hover { color: #e74c3c; }
+    .empty { text-align: center; padding: 2rem; color: #aaa; font-size: 14px; }
+  </style>
+</head>
+<body>
+
+  <div class="app">
+    <h1>✅ My Task Manager</h1>
+    <div class="input-row">
+      <input type="text" id="taskInput" placeholder="Add a new task..." />
+      <button onclick="addTask()">+ Add</button>
+    </div>
+    <p class="count" id="count"></p>
+    <div class="task-list" id="taskList"></div>
+  </div>
+
+  <script>
+    let tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+
+    function save() {
+      localStorage.setItem('tasks', JSON.stringify(tasks));
+    }
+
+    function render() {
+      const list = document.getElementById('taskList');
+      const count = document.getElementById('count');
+      const total = tasks.length;
+      const done = tasks.filter(t => t.done).length;
+
+      count.textContent = total === 0 ? '' : done + ' of ' + total + ' completed';
+
+      if (total === 0) {
+        list.innerHTML = '<p class="empty">No tasks yet. Add one above!</p>';
+        return;
+      }
+
+      list.innerHTML = tasks.map((t, i) => `
+        <div class="task ${t.done ? 'done' : ''}">
+          <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggle(${i})" />
+          <span class="task-text">${t.text}</span>
+          <button class="delete-btn" onclick="remove(${i})">🗑</button>
+        </div>
+      `).join('');
+    }
+
+    function addTask() {
+      const input = document.getElementById('taskInput');
+      const text = input.value.trim();
+      if (!text) return;
+      tasks.push({ text, done: false });
+      input.value = '';
+      save();
+      render();
+    }
+
+    function toggle(i) {
+      tasks[i].done = !tasks[i].done;
+      save();
+      render();
+    }
+
+    function remove(i) {
+      tasks.splice(i, 1);
+      save();
+      render();
+    }
+
+    document.getElementById('taskInput').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') addTask();
+    });
+
+    render();
+  </script>
+
+</body>
+</html>
